@@ -1,0 +1,32 @@
+# ---- 只发布 app/ 下的客户端源码 ----
+# 本机工作目录：接口抓包日志、站点前端逆向产物、本地快照，均不入库
+/_analysis/
+/_recon/
+/backup/
+/reference/
+
+# 安装包与根目录误建的占位 pubspec（真正的工程在 app/）
+/*.apk
+/*.aab
+/pubspec.yaml
+
+# ---- Flutter / Android ----
+# app/.gitignore 已覆盖 build/、.dart_tool/、.idea/、*.iml；
+# app/android/.gitignore 已覆盖 key.properties、*.jks、local.properties、.gradle；
+# 这里再兜一层签名与缓存，避免以后换布局时误提交。
+key.properties
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+.dart_tool/
+
+# 未使用的本地副本（media_kit 的 libmpv 由 media_kit/prebuilt 的 jar 提供）
+/app/third_party/media_kit_libs_android_video/
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+*.log
+*.swp
