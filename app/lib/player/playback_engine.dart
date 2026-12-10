@@ -427,7 +427,11 @@ class MediaKitEngine implements PlaybackEngine {
   }
 
   /// 音频输出：低延迟用 OpenSLES，否则 AudioTrack（与官方 App 的 `ao=audiotrack,opensles` 一致）。
+  /// 桌面端没有这两个 AO，交给 mpv 自己选（wasapi），设了反而没声音。
   Future<void> _tuneAudio(bool lowLatency) async {
+    if (!Platform.isAndroid) {
+      return;
+    }
     try {
       final platform = player.platform;
       if (platform is NativePlayer) {

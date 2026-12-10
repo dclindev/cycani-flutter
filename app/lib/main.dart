@@ -31,14 +31,20 @@ Future<void> main() async {
 
   // media_kit（libmpv）不在这里加载：它只在进播放页前用（见 DetailPage._play），
   // 冷启动不必为 22.8MB 的 .so 付这 100–300ms。
-  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    systemNavigationBarColor: Colors.transparent,
-  ));
+  // 桌面端（Windows）没有竖屏锁定与系统栏，这些调用在那里可能抛 MissingPluginException，
+  // 不能让它挡住 runApp。
+  try {
+    await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    ));
+  } catch (e) {
+    debugPrint('[startup] 设置窗口方向/系统栏失败（桌面端正常）：$e');
+  }
 
   final session = Session();
   final settings = AppSettings();

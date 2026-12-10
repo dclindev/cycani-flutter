@@ -16,6 +16,7 @@ analyzer:
     - web/**
     # 第三方 fork 按上游原样保存，不参与本工程的 lint（各自有自己的规则与平台条件导入）
     - third_party/**
+    - windows/**
 
 linter:
   # The lint rules applied to this project can be customized in the

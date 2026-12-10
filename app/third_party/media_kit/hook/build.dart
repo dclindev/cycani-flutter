@@ -13,9 +13,12 @@ void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final os = input.config.code.targetOS;
-    // [CYC 本地改动] 本工程只发布 Android。其它目标（尤其是 Windows 宿主机跑 flutter test）
-    // 直接跳过 native assets，避免要求本机装 C 编译器 / NDK。
-    if (os != OS.android) {
+    // [CYC 本地改动] 默认只构建 Android。其它目标（尤其是 Windows 宿主机跑 flutter test 时
+    // targetOS 也是 Windows）直接跳过 native assets，避免本机安装 C 编译器，也避免构建期
+    // 联网下载 libmpv（本机证书链访问 GitHub release 会失败）。
+    // 需要真正构建桌面版时（CI 的 windows job）设置环境变量 CYC_DESKTOP_NATIVE=1 放行 Windows。
+    final bool desktopNative = Platform.environment['CYC_DESKTOP_NATIVE'] == '1';
+    if (os != OS.android && !(desktopNative && os == OS.windows)) {
       return;
     }
     final architecture = input.config.code.targetArchitecture;
