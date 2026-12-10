@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'preview_output.dart';
+
 void main() {
   testWidgets('导出 LoadingIndicator 关键帧', (WidgetTester tester) async {
     const key = ValueKey('shot');
@@ -27,7 +29,7 @@ void main() {
       ),
     );
 
-    const outDir = r'C:\Users\RainySpring\Desktop\CYC\_recon\shots';
+    final String outDir = previewOutputDir();
     Directory(outDir).createSync(recursive: true);
 
     final stops = <int>[80, 520, 900, 1400];

@@ -23,9 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'player_item_test.dart' show FakeFrame;
 import 'support.dart';
+import '../preview_output.dart';
 
 void main() {
-  const String out = r'C:\Users\RainySpring\Desktop\CYC\_recon\shots';
+  final String out = previewOutputDir();
 
   Future<void> shoot(
     WidgetTester tester,

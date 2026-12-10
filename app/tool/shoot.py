@@ -1,8 +1,11 @@
-﻿import os
+import os
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
-OUT = r"C:\Users\RainySpring\Desktop\CYC\_recon\shots"
-CK = r"C:\Users\RainySpring\Desktop\CYC\app\build\web\canvaskit"
+APP_DIR = Path(__file__).resolve().parent.parent
+OUT = str(APP_DIR.parent / "_recon" / "shots")
+CK = str(APP_DIR / "build" / "web" / "canvaskit")
 URL = "http://127.0.0.1:8712/"
 W, H = 412, 915
 NAV_Y = H - 32

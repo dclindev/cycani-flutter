@@ -6,8 +6,9 @@ import os
 import socketserver
 import urllib.error
 import urllib.request
+from pathlib import Path
 
-ROOT = r"C:\Users\RainySpring\Desktop\CYC\app\build\web"
+ROOT = str(Path(__file__).resolve().parent.parent / "build" / "web")
 PORT = 8712
 UPSTREAM = "https://www.cycani.org"
 

@@ -12,9 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'preview_output.dart';
 
 void main() {
-  const String out = r'C:\Users\RainySpring\Desktop\CYC\_recon\shots';
+  final String out = previewOutputDir();
 
   testWidgets('导出选集面板预览图', (WidgetTester tester) async {
     await _loadPreviewFonts(tester);
