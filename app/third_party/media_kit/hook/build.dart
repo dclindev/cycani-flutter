@@ -13,6 +13,14 @@ void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final os = input.config.code.targetOS;
+    // [诊断] Windows 目标上留下痕迹，用来确认 hook 是否被调用、env 是否传进来。
+    if (os == OS.windows) {
+      stderr.writeln(
+        '[media_kit hook] targetOS=${os.name} '
+        'buildCodeAssets=${input.config.buildCodeAssets} '
+        'CYC_DESKTOP_NATIVE=${Platform.environment['CYC_DESKTOP_NATIVE']}',
+      );
+    }
     // [CYC 本地改动] 默认只构建 Android。其它目标（尤其是 Windows 宿主机跑 flutter test 时
     // targetOS 也是 Windows）直接跳过 native assets，避免本机安装 C 编译器，也避免构建期
     // 联网下载 libmpv（本机证书链访问 GitHub release 会失败）。
