@@ -13,20 +13,12 @@ void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final os = input.config.code.targetOS;
-    // [诊断] Windows 目标上留下痕迹，用来确认 hook 是否被调用、env 是否传进来。
-    if (os == OS.windows) {
-      stderr.writeln(
-        '[media_kit hook] targetOS=${os.name} '
-        'buildCodeAssets=${input.config.buildCodeAssets} '
-        'CYC_DESKTOP_NATIVE=${Platform.environment['CYC_DESKTOP_NATIVE']}',
-      );
-    }
-    // [CYC 本地改动] 默认只构建 Android。其它目标（尤其是 Windows 宿主机跑 flutter test 时
-    // targetOS 也是 Windows）直接跳过 native assets，避免本机安装 C 编译器，也避免构建期
-    // 联网下载 libmpv（本机证书链访问 GitHub release 会失败）。
-    // 需要真正构建桌面版时（CI 的 windows job）设置环境变量 CYC_DESKTOP_NATIVE=1 放行 Windows。
-    final bool desktopNative = Platform.environment['CYC_DESKTOP_NATIVE'] == '1';
-    if (os != OS.android && !(desktopNative && os == OS.windows)) {
+    // [CYC 本地改动] 只给 Android 与 Windows 构建 native assets，其余目标直接跳过。
+    //
+    // 注意：hook 进程里读不到环境变量（native assets 构建是隔离的，Platform.environment 为空），
+    // 所以不能用 env 开关来区分「CI 构建」和「本地调试」——实测 flutter test 根本不触发 hook，
+    // 本地 flutter build windows 也会在缺 MSVC 时更早失败。按目标平台判断即可。
+    if (os != OS.android && os != OS.windows) {
       return;
     }
     final architecture = input.config.code.targetArchitecture;

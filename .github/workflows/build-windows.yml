@@ -18,10 +18,6 @@ jobs:
     defaults:
       run:
         working-directory: app
-    env:
-      # media_kit 的 native assets hook 默认只在 Android 上构建（本机跑 flutter test 时
-      # targetOS 也是 Windows，不能让它去下载 libmpv）。CI 这里显式放行 Windows 分支。
-      CYC_DESKTOP_NATIVE: '1'
     steps:
       - uses: actions/checkout@v4
 
@@ -62,7 +58,7 @@ jobs:
             Select-Object FullName, @{n='MB';e={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
           # libmpv 由 hook 从 Predidit 的 release 下载并随包分发；缺了就说明 native assets 没生效
           if (!(Test-Path "$out/libmpv-2.dll")) {
-            throw "缺少 libmpv-2.dll：检查 CYC_DESKTOP_NATIVE 与 hook/build.dart"
+            throw "缺少 libmpv-2.dll：检查 hook/build.dart 的 targetOS 判断与下载是否成功"
           }
 
       - name: 打包为 zip
