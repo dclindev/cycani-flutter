@@ -349,7 +349,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 cd <仓库根>\app
 flutter build apk --release --target-platform android-arm64
 # 产物：build\app\outputs\flutter-apk\app-release.apk
-#       37.1MB · 只含 arm64-v8a（官方 libmpv + Anime4K 着色器）· minSdk 24 / targetSdk 36 · 正式签名
+#       18.8MB · 只含 arm64-v8a（官方 libmpv + Anime4K 着色器）· minSdk 24 / targetSdk 36 · 正式签名
 
 # 真机调试
 adb install -r build\app\outputs\flutter-apk\app-release.apk
