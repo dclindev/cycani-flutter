@@ -98,9 +98,7 @@ class PlayerController extends ChangeNotifier {
   /// 一次跳转完成后（页面借此立刻保存进度）。
   Future<void> Function()? onSeekCompleted;
 
-  /// 正在播放的文件地址，以及它在站点上对应的分集。
-  String videoUrl = '';
-  int sectionId = 0;
+  /// 番剧标题与这一集的标题（来自 [PlaybackInitParams]）。
   String _title = '';
   String _episodeTitle = '';
 
@@ -120,8 +118,6 @@ class PlayerController extends ChangeNotifier {
     // 代理注册可能还在跑，open 里会等它。
     final Future<void> prepared =
         playback.engine.prepare(params.url, httpHeaders: params.httpHeaders);
-    videoUrl = params.url;
-    sectionId = params.sectionId;
     _title = params.title;
     _episodeTitle = params.episodeTitle;
     _completedHandled = false;

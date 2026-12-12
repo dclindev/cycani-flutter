@@ -188,6 +188,9 @@ class PlayerPlaybackController extends ChangeNotifier {
     _started = false;
     failure = null;
     _hasOutput = false;
+    // 首帧还没上屏就 stop（切集 / 退出）：等着的 firstOutput 不能就此变成永不完成的 Future。
+    final Completer<void>? pending = _output;
+    if (pending != null && !pending.isCompleted) pending.complete();
     _output = null;
     _seekWatchdog?.cancel();
     _seekWatchdog = null;
@@ -213,6 +216,8 @@ class PlayerPlaybackController extends ChangeNotifier {
     _seeking = false;
     _seekTarget = null;
     _hasOutput = false;
+    final Completer<void>? previous = _output;
+    if (previous != null && !previous.isCompleted) previous.complete();
     _output = Completer<void>();
     _openToLoaded = null;
     _openToOutput = null;

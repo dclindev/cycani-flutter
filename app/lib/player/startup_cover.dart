@@ -29,7 +29,7 @@ class StartupCover extends StatelessWidget {
             child: Image(
               image: cover,
               fit: BoxFit.cover,
-              errorBuilder: (BuildContext _, Object __, StackTrace? ___) => const SizedBox.shrink(),
+              errorBuilder: (BuildContext _, Object _, StackTrace? _) => const SizedBox.shrink(),
             ),
           ),
           const ColoredBox(color: Color(0x59000000)),
@@ -41,7 +41,7 @@ class StartupCover extends StatelessWidget {
                 child: Image(
                   image: cover,
                   fit: BoxFit.contain,
-                  errorBuilder: (BuildContext _, Object __, StackTrace? ___) => const SizedBox.shrink(),
+                  errorBuilder: (BuildContext _, Object _, StackTrace? _) => const SizedBox.shrink(),
                 ),
               ),
             ),

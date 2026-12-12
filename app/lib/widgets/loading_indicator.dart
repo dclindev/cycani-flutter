@@ -35,7 +35,7 @@ class _LoadingIndicatorState extends State<LoadingIndicator> with SingleTickerPr
   void didChangeDependencies() {
     super.didChangeDependencies();
     final disableAnimations = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (disableAnimations || !TickerMode.of(context)) {
+    if (disableAnimations || !TickerMode.valuesOf(context).enabled) {
       _elapsed.stop();
     } else if (!_elapsed.isAnimating) {
       _elapsed.animateWith(_Clock(_elapsed.value));

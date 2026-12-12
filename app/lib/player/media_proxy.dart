@@ -109,17 +109,16 @@ Future<void> clearPlaybackCache() async {
 class MediaProxy {
   MediaProxy({
     HttpClient? client,
-    Future<Directory?> Function()? cacheDirectory,
+    this.cacheDirectory,
     bool? enabled,
   })  : _client = client ?? (HttpClient()..autoUncompress = false),
-        _cacheDirectory = cacheDirectory,
         _enabled = enabled ?? (!kIsWeb && Platform.isAndroid);
 
   /// 全 App 共用一个实例（一个端口、一份连接池）。
   static final MediaProxy instance = MediaProxy();
 
   final HttpClient _client;
-  final Future<Directory?> Function()? _cacheDirectory;
+  final Future<Directory?> Function()? cacheDirectory;
   final bool _enabled;
 
   HttpServer? _server;
@@ -148,7 +147,7 @@ class MediaProxy {
         remote: remote,
         headers: headers,
         client: _client,
-        cacheDirectory: _cacheDirectory,
+        cacheDirectory: cacheDirectory,
       );
       _sessions[token] = session;
       // 先把持久缓存里的文件头装进内存，再开始下载。读 12MB 在闪存上只要几十毫秒。
@@ -231,14 +230,14 @@ class _ProxySession {
     required this.remote,
     required this.headers,
     required this.client,
-    required Future<Directory?> Function()? cacheDirectory,
-  }) : _cacheDirectory = cacheDirectory;
+    required this.cacheDirectory,
+  });
 
   final String token;
   final Uri remote;
   final Map<String, String> headers;
   final HttpClient client;
-  final Future<Directory?> Function()? _cacheDirectory;
+  final Future<Directory?> Function()? cacheDirectory;
 
   /// 远端总长度；第一次收到 206 的 Content-Range 后才知道，持久缓存里也有。
   int? total;
@@ -882,7 +881,7 @@ class _ProxySession {
   }
 
   Future<Directory?> _cacheDir() {
-    final Future<Directory?> Function()? custom = _cacheDirectory;
+    final Future<Directory?> Function()? custom = cacheDirectory;
     if (custom != null) return custom();
     return playbackCacheDirectory();
   }

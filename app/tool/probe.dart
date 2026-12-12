@@ -1,5 +1,6 @@
 ﻿// 接口联调脚本：用 App 的真实数据层跑一遍 cycani.org 公开接口，
 // 验证信封解析、字段映射与鉴权行为。运行：dart run tool/probe.dart
+// ignore_for_file: avoid_print
 import 'package:cycani/data/api.dart';
 
 Future<void> main() async {

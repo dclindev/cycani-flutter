@@ -59,10 +59,13 @@ class TimetablePageState extends State<TimetablePage>
       _loading = _days.isEmpty;
       _error = null;
     });
+    // 闭包可能被磁盘缓存的「后台刷新」延迟执行，届时页面可能已销毁，
+    // 所以先把 api 取出来，闭包里不要再碰 context。
+    final api = apiOf(context);
     try {
       final raw = await CatalogCache.instance.remember<List<WeekdayBlock>>(
         _cacheKey,
-        () => apiOf(context).weekday(),
+        () => api.weekday(),
         encode: _encodeDays,
         decode: _decodeDays,
         // 冷启动先显示磁盘里的上次结果，网络回来后再替换。

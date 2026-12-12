@@ -1,7 +1,6 @@
 // 本机分段代理的单元测试：用一个本地假远端模拟 CDN 的 Range 行为。
 // 重点验证：Range 透传、并发预取、请求头转发、拖动预取、文件头持久缓存。
 
-import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 

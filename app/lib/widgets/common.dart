@@ -223,7 +223,7 @@ class SectionHeader extends StatelessWidget {
             Text(subtitle!, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ],
           const Spacer(),
-          if (trailing != null) trailing!,
+          ?trailing,
           if (onMore != null)
             TextButton(
               onPressed: onMore,

@@ -34,7 +34,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                   theme,
                   icon: dark ? Icons.dark_mode_rounded : Icons.brightness_auto_rounded,
                   title: '深色模式',
-                  trailing: _trailingValue(theme, _modeLabel(settings.mode), () => _pickMode(context, settings)),
+                  trailing: _trailingValue(theme, _modeLabel(settings.mode)),
                   onTap: () => _pickMode(context, settings),
                 ),
                 _settingTile(
@@ -140,7 +140,7 @@ class AppearanceSettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _trailingValue(ThemeData theme, String value, VoidCallback _) {
+  Widget _trailingValue(ThemeData theme, String value) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[

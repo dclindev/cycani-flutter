@@ -1,23 +1,7 @@
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-  if (bytes < 1024 * 1024 * 1024) {
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
-  }
-  return '${(bytes / 1024 / 1024 / 1024).toStringAsFixed(1)} GB';
-}
-
-String formatSpeed(double bytesPerSec) {
-  if (bytesPerSec < 1024) return '${bytesPerSec.toStringAsFixed(0)} B/s';
-  if (bytesPerSec < 1024 * 1024) {
-    return '${(bytesPerSec / 1024).toStringAsFixed(1)} KB/s';
-  }
-  return '${(bytesPerSec / 1024 / 1024).toStringAsFixed(1)} MB/s';
-}
-
 String durationToString(Duration duration) {
   String pad(int n) => n.toString().padLeft(2, '0');
-  final hours = pad(duration.inHours % 24);
+  // 不要对小时取模：24 小时以上的视频（直播回放等）会被显示成 00:xx:xx。
+  final hours = pad(duration.inHours);
   final minutes = pad(duration.inMinutes % 60);
   final seconds = pad(duration.inSeconds % 60);
   if (hours == '00') {

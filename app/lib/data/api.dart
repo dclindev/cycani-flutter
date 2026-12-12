@@ -389,7 +389,7 @@ class CycApi {
       'content': content,
       'time_point': timePoint,
       'mode': mode,
-      if (color != null) 'color': color,
+      'color': ?color,
     });
   }
   /// 上报观看进度。[progress] / [duration] 的单位是**秒**，这里换算成站点要的毫秒。
@@ -505,6 +505,7 @@ class CycApi {
   Future<void> clearHistories() async {
     await _request('/user/histories/clear', method: 'POST', auth: true);
   }
+
   Future<List<Map<String, dynamic>>> histories({int pageSize = 20}) async {
     final data = await _request('/user/histories',
         auth: true, query: <String, dynamic>{'page_size': pageSize});

@@ -426,7 +426,10 @@ class _HistoryPageState extends State<HistoryPage> {
 
   Widget _body(ThemeData theme, List<Map<String, dynamic>> items) {
     if (_loading) return const Center(child: LoadingIndicator());
-    if (_error != null) return ErrorView(message: _error!, onRetry: () => _load(force: true));
+    // 已经有缓存内容时不要用错误屏盖掉它：后台刷新失败就继续显示手里的列表。
+    if (_error != null && items.isEmpty) {
+      return ErrorView(message: _error!, onRetry: () => _load(force: true));
+    }
     if (items.isEmpty) {
       return const EmptyView(message: '还没有观看记录', icon: Icons.history_rounded);
     }

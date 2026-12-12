@@ -84,7 +84,9 @@ class AppSettings extends ChangeNotifier {
   bool _hwdecEnabled = true;
   String _hardwareDecoder = 'auto-safe';
   String _videoRenderer = 'auto';
-  bool _lowLatencyAudio = true;
+  /// 默认 AudioTrack（兼容性优先），与 [load] 里的默认值保持一致；
+  /// 打开后用 OpenSLES 换更低的延迟。
+  bool _lowLatencyAudio = false;
 
   ThemeMode get mode => _mode;
 

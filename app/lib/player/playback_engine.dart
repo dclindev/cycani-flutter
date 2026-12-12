@@ -91,8 +91,8 @@ class MediaKitEngine implements PlaybackEngine {
   /// [vo] 视频输出（gpu / gpu-next / mediacodec_embed）。传 null 时按平台自动选：
   /// Android 14+ 用 gpu-next（libmpv 由 third_party/media_kit 的构建 hook 提供，
   /// 含 libplacebo/Vulkan/shaderc），其余用 gpu。[hwdec] 硬解方式（auto-safe / mediacodec / no）。
-  /// [lowLatencyAudio] 开 = OpenSLES，关 = AudioTrack。
-  MediaKitEngine({String? vo, String hwdec = 'auto-safe', bool lowLatencyAudio = true}) {
+  /// [lowLatencyAudio] 开 = OpenSLES，关 = `audiotrack,opensles`（官方 App 同款，AudioTrack 优先）。
+  MediaKitEngine({String? vo, String hwdec = 'auto-safe', bool lowLatencyAudio = false}) {
     final String resolvedVo = vo ?? PlatformCaps.defaultVideoOutput;
     _vo = resolvedVo;
     debugPrint('[player] vo=$resolvedVo, hwdec=$hwdec, lowLatencyAudio=$lowLatencyAudio (androidSdk=${PlatformCaps.androidSdk})');
@@ -306,10 +306,10 @@ class MediaKitEngine implements PlaybackEngine {
         ErrorLog.instance.warn('player', '超分：着色器准备失败（应用目录不可写？）');
         return;
       }
-      // compute 着色器需要 gpu-next；另外 vo=gpu 但 GLES≥3.1（支持计算着色器/SSBO）时也可用，
-      // 让老机型在 gpu 路径上也能吃到 compute 的加速。其余情况退回片段着色器，保证超分一定生效。
-      final bool canCompute =
-          _vo == 'gpu-next' || (_vo == 'gpu' && PlatformCaps.glesSupportsCompute);
+      // compute 着色器（标准 //!COMPUTE）只有 gpu-next（libplacebo）能跑；vo=gpu 上 mpv 自带的
+      // 用户着色器解析器不认 compute/SSBO 指令（会报 Unrecognized command 且超分不生效），
+      // 所以 gpu 一律退回片段着色器，保证超分一定有效。
+      final bool canCompute = _vo == 'gpu-next';
       final SuperResolutionShader effective = canCompute ? shader : SuperResolutionShader.fragment;
       final List<String> files = anime4kShaders(mode, effective);
       // mpv 的列表用 ':' 分隔；Windows 下是 ';'，这里只跑安卓/桌面 Unix，用 ':'。

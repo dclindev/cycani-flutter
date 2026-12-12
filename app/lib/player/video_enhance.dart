@@ -5,9 +5,8 @@
 //
 // 链与资产对齐当前 Kazumi（Anime4K v4）：效率档只用 M+S 两个 Restore，质量档只用 VL；
 // 不再叠加 Upscale_x2 + AutoDownscalePre（多几趟 pass，更吃 GPU）。
-// 另有 compute（计算着色器）变体，Android 用 *_Compute_Mobile。
-
-import 'dart:io';
+// 另有 compute（计算着色器）变体：只有 gpu-next（libplacebo）能跑标准 *_Compute；
+// Android 旧机型走片段着色器，不再用依赖非标准 //!BUFFER//!VAR 的 *_Compute_Mobile。
 
 /// 超分档位，对应 Kazumi 的三档。
 enum SuperResolutionMode {
@@ -50,11 +49,9 @@ List<String> anime4kShaders(SuperResolutionMode mode, SuperResolutionShader shad
   if (shader == SuperResolutionShader.fragment) {
     return efficiency ? _liteFragment : _qualityFragment;
   }
-  final bool mobile = Platform.isAndroid;
-  if (efficiency) {
-    return mobile ? _liteComputeMobile : _liteCompute;
-  }
-  return mobile ? _qualityComputeMobile : _qualityCompute;
+  // compute 只用标准 *_Compute（gpu-next / libplacebo）。Android 的 *_Compute_Mobile 依赖
+  // 非标准的 //!BUFFER//!VAR 指令，当前 libmpv 不认（会刷 Unrecognized command），已弃用。
+  return efficiency ? _liteCompute : _qualityCompute;
 }
 
 /// 效率档（轻量模型，帧率优先）：Clamp + Restore_M + Restore_S。
@@ -81,18 +78,7 @@ const List<String> _qualityCompute = <String>[
   'Anime4K_Restore_CNN_VL_Compute.glsl',
 ];
 
-const List<String> _liteComputeMobile = <String>[
-  'Anime4K_Clamp_Highlights.glsl',
-  'Anime4K_Restore_CNN_M_Compute_Mobile.glsl',
-  'Anime4K_Restore_CNN_S_Compute_Mobile.glsl',
-];
-
-const List<String> _qualityComputeMobile = <String>[
-  'Anime4K_Clamp_Highlights.glsl',
-  'Anime4K_Restore_CNN_VL_Compute_Mobile.glsl',
-];
-
-/// 所有需要复制到应用目录的着色器文件（片段 + compute 变体全集）。
+/// 所有需要复制到应用目录的着色器文件（片段 + gpu-next compute 变体）。
 const List<String> kShaderAssets = <String>[
   'Anime4K_Clamp_Highlights.glsl',
   'Anime4K_Restore_CNN_M.glsl',
@@ -101,9 +87,6 @@ const List<String> kShaderAssets = <String>[
   'Anime4K_Restore_CNN_M_Compute.glsl',
   'Anime4K_Restore_CNN_S_Compute.glsl',
   'Anime4K_Restore_CNN_VL_Compute.glsl',
-  'Anime4K_Restore_CNN_M_Compute_Mobile.glsl',
-  'Anime4K_Restore_CNN_S_Compute_Mobile.glsl',
-  'Anime4K_Restore_CNN_VL_Compute_Mobile.glsl',
 ];
 
 /// 视频渲染器选项（只列我们 Android 上真支持的）。

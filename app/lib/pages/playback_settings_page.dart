@@ -255,7 +255,8 @@ class PlaybackSettingsPage extends StatelessWidget {
                         return;
                       }
                       await settings.setSuperResolution(mode);
-                      setSheetState(() {});
+                      // 用户在 await 期间关掉弹层：这个 StatefulBuilder 已经销毁，别再 setState。
+                      if (context.mounted) setSheetState(() {});
                     },
                   ),
                 const Divider(height: 1),
@@ -272,7 +273,7 @@ class PlaybackSettingsPage extends StatelessWidget {
                     selected: settings.superResolutionShader == shader,
                     onTap: () async {
                       await settings.setSuperResolutionShader(shader);
-                      setSheetState(() {});
+                      if (context.mounted) setSheetState(() {});
                     },
                   ),
                 const SizedBox(height: 8),

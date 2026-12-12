@@ -347,7 +347,8 @@ class VideoPageController extends ChangeNotifier {
     _danmakuSessions.cancel();
     player.danmaku.beginLoad();
     // 上一集立刻停掉：取地址这段时间不能还在播它的画面和声音。
-    unawaited(player.stopForSwitch());
+    // 但要等它停完再 open 新地址，否则 stop 和 open 会在 mpv 里交错落地。
+    final Future<void> stopping = player.stopForSwitch();
 
     _selectedIndex = index;
     _playingIndex = null;
@@ -359,9 +360,13 @@ class VideoPageController extends ChangeNotifier {
       if (active.isStale) {
         return;
       }
+      // 正常情况取地址比 stop 慢，这里 await 基本不增加延迟。
+      await stopping;
+      if (active.isStale) {
+        return;
+      }
       final bool opened = await player.init(PlaybackInitParams(
         url: play.url,
-        sectionId: section.id,
         title: detail.base.title,
         episodeTitle: section.title,
         start: start,

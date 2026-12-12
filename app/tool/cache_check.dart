@@ -1,4 +1,5 @@
-﻿import "package:cycani/data/catalog_cache.dart";
+﻿// ignore_for_file: avoid_print
+import "package:cycani/data/catalog_cache.dart";
 
 Future<void> main() async {
   final c = CatalogCache.instance;

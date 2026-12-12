@@ -524,7 +524,7 @@ class _OutputGate extends StatelessWidget {
         // 封面要铺满整个视频区，所以给紧约束；淡出中的旧组件也得铺满，否则淡出时会缩一下。
         layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
           fit: StackFit.expand,
-          children: <Widget>[...previous, if (current != null) current],
+          children: <Widget>[...previous, ?current],
         ),
         child: ListenableBuilder(
           listenable: playback,

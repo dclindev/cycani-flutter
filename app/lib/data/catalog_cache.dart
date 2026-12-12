@@ -11,8 +11,8 @@
 //
 // 单飞：同一 key 的并发请求只发一次。
 //
-// 账号隔离：key 以 `user.` 开头的（历史 / 追番）会按当前账号命名空间存，
-// 登出 / 换账号时整体失效，且旧账号未完成的请求不会再回填到新账号名下。
+// 账号隔离：key 以 `user.`（历史 / 追番）或 `detail.`（详情里带服务端观看进度）开头的，
+// 会按当前账号命名空间存，登出 / 换账号时整体失效，且旧账号未完成的请求不会再回填到新账号名下。
 
 import 'dart:async';
 
@@ -47,8 +47,12 @@ class CatalogCache {
     return until != null && DateTime.now().isBefore(until);
   }
 
-  /// 账号相关的 key（历史 / 追番）按账号命名空间隔离，其余（目录 / 推荐）全局共享。
-  static bool _isAccountScoped(String key) => key.startsWith('user.');
+  /// 账号相关的 key 按账号命名空间隔离，其余（目录 / 推荐）全局共享。
+  ///
+  /// `detail.` 也算：详情响应里带服务端的续播集数和已看秒数，A 登出、B 登录后
+  /// 若共用一份缓存，B 会读到 A 的观看进度。
+  static bool _isAccountScoped(String key) =>
+      key.startsWith('user.') || key.startsWith('detail.');
 
   static String _physical(String key) =>
       _isAccountScoped(key) ? '$key#${AccountScope.namespace}' : key;
@@ -156,8 +160,6 @@ class CatalogCache {
       // 离线 / 刷新失败：保留磁盘里的内容。
     }
   }
-
-  bool has(String key) => _data.containsKey(_physical(key));
 
   T? peek<T>(String key) {
     final value = _data[_physical(key)];

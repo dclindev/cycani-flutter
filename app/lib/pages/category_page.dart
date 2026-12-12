@@ -67,11 +67,26 @@ class _CategoryPageState extends State<CategoryPage> {
     super.dispose();
   }
 
+  /// 错误屏上的「重试」：先切回骨架再重新拉分区，避免请求期间一直停在错误页。
+  void _retry() {
+    setState(() {
+      _error = null;
+      _loading = _items.isEmpty;
+    });
+    _bootstrap();
+  }
+
   Future<void> _bootstrap() async {
+    // 闭包可能被磁盘缓存的「后台刷新」延迟执行，届时页面可能已销毁，
+    // 所以先把 api 取出来，闭包里不要再碰 context。
+    final api = apiOf(context);
+    // 重试时先把错误屏收掉，回到骨架；否则请求成功前一直停在 ErrorView。
+    _error = null;
+    _loading = _items.isEmpty;
     try {
       final zones = await CatalogCache.instance.remember<List<Zone>>(
         'cat.zones',
-        () => apiOf(context).zones(),
+        () => api.zones(),
         encode: (List<Zone> value) => <Map<String, dynamic>>[for (final Zone z in value) z.toJson()],
         decode: (Object? json) {
           if (json is! List) throw const FormatException('分区缓存格式不对');
@@ -139,9 +154,10 @@ class _CategoryPageState extends State<CategoryPage> {
 
     try {
       final page = reset ? 1 : _page + 1;
+      final api = apiOf(context);
       final result = await CatalogCache.instance.remember<Paged<AnimeSummary>>(
         reset ? cacheKey : '$cacheKey#p$page',
-        () => apiOf(context).videos(
+        () => api.videos(
           zoneId: zone.id,
           page: page,
           pageSize: _pageSize,
@@ -337,7 +353,9 @@ class _CategoryPageState extends State<CategoryPage> {
       child = ErrorView(
         key: const ValueKey<String>('error'),
         message: _error!,
-        onRetry: () => _load(reset: true),
+        // 分区列表都没取到（_zone 为 null）时，重试必须从 _bootstrap 重新来，
+        // 否则 _load 会在 zone == null 处直接返回，永远停在错误屏。
+        onRetry: () => _zone == null ? _retry() : _load(reset: true),
       );
     } else if (_items.isEmpty) {
       child = const EmptyView(

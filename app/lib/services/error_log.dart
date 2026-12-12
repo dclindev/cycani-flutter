@@ -29,8 +29,15 @@ class ErrorLog {
   static const int maxBytes = 512 * 1024;
   static const int keepLines = 1500;
 
-  Future<String>? _path;
-  Future<void> _queue = Future<void>.value();
+  /// 解析成功后的路径。只缓存成功结果：失败若也缓存，一次临时错误会让本次运行
+  /// 永久写不了日志。
+  String? _resolvedPath;
+
+  Future<String> _filePath() async {
+    final String? cached = _resolvedPath;
+    if (cached != null) return cached;
+    return _resolvedPath = await _resolvePath();
+  }
 
   /// 同一条消息（数字归一化后）在窗口内只写一次：
   /// 一个坏分片会刷几十行 "Failed to parse header of NALU (type N)"，
@@ -38,7 +45,8 @@ class ErrorLog {
   static const Duration _dedupeWindow = Duration(seconds: 5);
   final Map<String, DateTime> _recent = <String, DateTime>{};
 
-  Future<String> _filePath() => _path ??= _resolvePath();
+  /// 写入串行化，避免并发 append 互相覆盖。
+  Future<void> _queue = Future<void>.value();
 
   Future<String> _resolvePath() async {
     final Directory base = await getApplicationSupportDirectory();

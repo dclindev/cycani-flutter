@@ -95,7 +95,6 @@ class _Harness {
     // 和页面一样：先 init（记下标题、读到系统音量），内核的事件要在控制器订阅之后才发得出去
     await player.init(PlaybackInitParams(
       url: 'https://video.example/101.m3u8',
-      sectionId: 101,
       title: '测试番剧',
       episodeTitle: '第01集',
       start: Duration.zero,

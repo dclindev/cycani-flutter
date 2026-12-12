@@ -152,9 +152,10 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
       _toast('视频还没准备好，稍后再发');
       return;
     }
-    if (await _page.sendDanmaku(message)) {
-      _textController.clear();
-    }
+    final bool sent = await _page.sendDanmaku(message);
+    // 发送期间面板可能已经销毁（换集 / 退出），不能再碰已 dispose 的 TextEditingController。
+    if (!mounted) return;
+    if (sent) _textController.clear();
   }
 
   Widget _buildDanmakuTextField() {

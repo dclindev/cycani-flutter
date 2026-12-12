@@ -11,8 +11,6 @@ class PlayerPanelHold {
 
   VoidCallback? _onRelease;
 
-  bool get isReleased => _onRelease == null;
-
   void release() {
     final onRelease = _onRelease;
     if (onRelease == null) {

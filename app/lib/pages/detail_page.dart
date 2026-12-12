@@ -168,6 +168,10 @@ class _DetailPageState extends State<DetailPage> with SingleTickerProviderStateM
     if (!mounted) return;
     // 播放器里可能追番 / 取消追番了，回来把按钮状态同步成服务端的样子。
     unawaited(_refreshFavorite());
+    // 播放后服务端的续播集数和已看秒数变了：丢掉详情缓存（它按账号隔离），
+    // 下次进详情 / 下拉刷新重新取，避免"继续观看"一直停在旧集数。
+    // 服务端进度上报是异步的，这里不立刻重拉，免得抢在旧数据前面。
+    CatalogCache.instance.invalidate('detail.${widget.animeId}');
   }
 
   @override

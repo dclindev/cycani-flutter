@@ -38,6 +38,7 @@ class PlayerDanmakuController extends ChangeNotifier {
 
   /// 只有「视频在播」且「弹幕开着」时画布才运行。
   void _syncCanvas() {
+    if (_disposed) return;
     final DanmakuController? canvas = canvasController;
     if (canvas == null) return;
     if (_playing && _danmakuOn) {
@@ -72,10 +73,6 @@ class PlayerDanmakuController extends ChangeNotifier {
     canvasController = controller;
     controller.updateOption(option);
     _syncCanvas();
-  }
-
-  void detachCanvas() {
-    canvasController = null;
   }
 
   /// 开始换一集的弹幕：清空旧数据，按钮转圈。
@@ -178,6 +175,10 @@ class PlayerDanmakuController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    // 画布由 DanmakuScreen 在自己的 dispose 里销毁，这里先断开引用，并作废排队待投的弹幕：
+    // 否则延迟投放的回调会打到已销毁的 DanmakuController 上。
+    _invalidateScheduled();
+    canvasController = null;
     super.dispose();
   }
 

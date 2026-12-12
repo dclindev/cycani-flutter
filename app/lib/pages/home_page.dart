@@ -44,9 +44,12 @@ class HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   }
 
   Future<List<RecommendBlock>> _load() async {
+    // 闭包可能被磁盘缓存的「后台刷新」延迟执行，届时页面可能已销毁，
+    // 所以先把 api 取出来，闭包里不要再碰 context。
+    final api = apiOf(context);
     final blocks = await CatalogCache.instance.remember<List<RecommendBlock>>(
       _cacheKey,
-      () => apiOf(context).recommend(),
+      () => api.recommend(),
       encode: _encodeBlocks,
       decode: _decodeBlocks,
       // 冷启动先拿磁盘里的上次结果，网络回来后再替换一次。
@@ -221,6 +224,35 @@ class _HeroCarouselState extends State<_HeroCarousel> {
   }
 
   @override
+  void didUpdateWidget(covariant _HeroCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 首页每次 build 都会 take(8).toList() 造一个新列表，不能按引用比较，
+    // 否则每次父级重建都会把自动播放的计时器重置掉。
+    if (_sameVideos(oldWidget.videos, widget.videos)) return;
+    // 数据真的变了：当前下标可能越界，自动播放按新的列表长度重启。
+    final int last = widget.videos.length - 1;
+    final int next = _index > last ? (last < 0 ? 0 : last) : _index;
+    if (next != _index) {
+      _index = next;
+      // 构建期间不能跳页，放到这一帧结束之后。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_controller.hasClients) return;
+        _controller.jumpToPage(next);
+      });
+    }
+    _startAutoPlay();
+  }
+
+  static bool _sameVideos(List<AnimeSummary> a, List<AnimeSummary> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
+  }
+
+  @override
   void dispose() {
     _autoPlay?.cancel();
     _controller.dispose();
@@ -234,7 +266,7 @@ class _HeroCarouselState extends State<_HeroCarousel> {
       if (!mounted || _userInteracting || !_controller.hasClients) return;
       // 切到别的 tab 后本页还在 IndexedStack 里活着，但 Ticker 已被关掉；
       // 这时别再发起翻页动画，省掉后台的布局/绘制。
-      if (!TickerMode.of(context)) return;
+      if (!TickerMode.valuesOf(context).enabled) return;
       final next = (_index + 1) % widget.videos.length;
       _controller.animateToPage(
         next,

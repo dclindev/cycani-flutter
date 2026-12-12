@@ -36,17 +36,6 @@ class PlatformCaps {
     }
   }
 
-  /// OpenGL ES 是否 ≥ 3.1（3.1 才引入计算着色器/SSBO）。
-  /// 用于决定 vo=gpu（GLES）路径能不能用 Anime4K 的 compute 变体。
-  static bool get glesSupportsCompute {
-    final String? v = openglesVersion;
-    if (v == null) return false;
-    final List<String> parts = v.split('.');
-    final int major = int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? 0;
-    final int minor = int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0;
-    return major > 3 || (major == 3 && minor >= 1);
-  }
-
   /// 默认视频输出 vo：统一用 gpu（OpenGL ES）。
   ///
   /// 官方 App 的播放器配置也是 `vo=gpu + gpu-context=android + opengl-es=yes`，

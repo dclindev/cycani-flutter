@@ -107,7 +107,7 @@ class _SuperResolutionDialogState extends State<_SuperResolutionDialog> {
         ),
         _SelectionWarning(
           visible: Platform.isAndroid && _shader == SuperResolutionShader.compute,
-          message: '仅较新的 Android 设备支持',
+          message: '仅 Android 14+（gpu-next）生效，其余设备自动用片段着色器',
         ),
       ],
     );

@@ -3,7 +3,6 @@
 // 输出：_recon/shots/player-preview-*.png
 
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:canvas_danmaku/canvas_danmaku.dart' hide DanmakuItem;
@@ -273,7 +272,6 @@ class _Rig {
     // 和页面一样：先 init（顶栏才有标题、音量才是真实值），再让内核报「加载成功、开始播放」
     await player.init(PlaybackInitParams(
       url: 'https://video.example/101.m3u8',
-      sectionId: 101,
       title: '测试番剧',
       episodeTitle: '第01集',
       start: Duration.zero,

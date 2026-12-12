@@ -21,7 +21,6 @@ class Session extends ChangeNotifier implements TokenStore {
   String? _token;
   DateTime? _expiresAt;
   UserInfo? _user;
-  bool _ready = false;
 
   @override
   String? get token => _token;
@@ -32,8 +31,6 @@ class Session extends ChangeNotifier implements TokenStore {
   UserInfo? get user => _user;
 
   bool get isLoggedIn => _token != null && _token!.isNotEmpty;
-
-  bool get ready => _ready;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -49,7 +46,6 @@ class Session extends ChangeNotifier implements TokenStore {
         _user = null;
       }
     }
-    _ready = true;
     // 先确定账号命名空间，再让界面读取任何账号相关的本地缓存。
     _applyAccountScope();
     notifyListeners();

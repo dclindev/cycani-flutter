@@ -37,10 +37,13 @@ class _RankingPageState extends State<RankingPage> {
   }
 
   Future<void> _bootstrap() async {
+    // 闭包可能被磁盘缓存的「后台刷新」延迟执行，届时页面可能已销毁，
+    // 所以先把 api 取出来，闭包里不要再碰 context。
+    final api = apiOf(context);
     try {
       final ranks = await CatalogCache.instance.remember<List<RankInfo>>(
         'rank.ranks',
-        () => apiOf(context).ranks(),
+        () => api.ranks(),
         encode: (List<RankInfo> value) => <Map<String, dynamic>>[for (final RankInfo r in value) r.toJson()],
         decode: (Object? json) {
           if (json is! List) throw const FormatException('榜单缓存格式不对');
@@ -61,6 +64,8 @@ class _RankingPageState extends State<RankingPage> {
         _ranks = ranks;
         _rankId = rank?.id;
         _loadingRanks = false;
+        // 之前失败过、这次刷新成功：必须把错误清掉，否则 build 会一直停在 ErrorView。
+        _error = null;
       });
       if (rank != null) await _loadVideos(rank.id);
     } on ApiException catch (e) {
@@ -84,10 +89,11 @@ class _RankingPageState extends State<RankingPage> {
       _videosError = null;
       _loadingVideos = true;
     });
+    final api = apiOf(context);
     try {
       final videos = await CatalogCache.instance.remember<List<AnimeSummary>>(
         'rank.$rankId',
-        () => apiOf(context).rankVideos(rankId),
+        () => api.rankVideos(rankId),
         encode: (List<AnimeSummary> value) =>
             <Map<String, dynamic>>[for (final AnimeSummary v in value) v.toJson()],
         decode: (Object? json) {
@@ -117,6 +123,14 @@ class _RankingPageState extends State<RankingPage> {
   }
 
   void _refresh() {
+    // 从错误屏点重试时先回到 loading，别一直停在 ErrorView 上等网络；
+    // 正常刷新则保留已有内容，只做后台替换。
+    if (_error != null) {
+      setState(() {
+        _error = null;
+        _loadingRanks = true;
+      });
+    }
     CatalogCache.instance.invalidate('rank.ranks');
     final id = _rankId;
     if (id != null) CatalogCache.instance.invalidate('rank.$id');

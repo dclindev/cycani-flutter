@@ -43,7 +43,6 @@ const List<double> kPlaybackSpeeds = <double>[0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1
 class PlaybackInitParams {
   const PlaybackInitParams({
     required this.url,
-    required this.sectionId,
     required this.title,
     required this.episodeTitle,
     this.start = Duration.zero,
@@ -51,16 +50,10 @@ class PlaybackInitParams {
   });
 
   final String url;
-
-  /// 这一集在站点上的分集 id，进度上报和续播都认它。
-  final int sectionId;
   final String title;
   final String episodeTitle;
 
   /// 续播点，交给 mpv 的 start 选项，比打开之后再 seek 可靠。
   final Duration start;
   final Map<String, String> httpHeaders;
-
-  /// 顶栏显示的「番剧 · 第 N 集」
-  String get mediaTitle => episodeTitle.isEmpty ? title : '$title · $episodeTitle';
 }

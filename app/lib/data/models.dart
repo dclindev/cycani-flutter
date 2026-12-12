@@ -188,16 +188,19 @@ class AnimeDetail {
   });
 
   factory AnimeDetail.fromJson(Map<String, dynamic> j) {
-    final rawSections = (j['sections'] as List?) ?? const [];
+    // 服务端字段类型异常时按空列表处理，别把 TypeError 抛到页面外面（页面只接 ApiException）。
+    final Object? rawSections = j['sections'];
+    final List<Object?> sectionList = rawSections is List ? rawSections : const <Object?>[];
     final sections = <AnimeSection>[];
-    for (var i = 0; i < rawSections.length; i++) {
-      final raw = rawSections[i];
+    for (var i = 0; i < sectionList.length; i++) {
+      final raw = sectionList[i];
       if (raw is Map<String, dynamic>) {
         sections.add(AnimeSection.fromJson(raw, i));
       }
     }
     sections.sort((a, b) => a.order.compareTo(b.order));
-    final rawSources = (j['play_from'] as List?) ?? const [];
+    final Object? rawPlayFrom = j['play_from'];
+    final rawSources = rawPlayFrom is List ? rawPlayFrom : const <Object?>[];
     final progress = j['watch_progress'];
     return AnimeDetail(
       base: AnimeSummary.fromJson(j),
@@ -263,7 +266,8 @@ class RecommendBlock {
   const RecommendBlock({required this.name, required this.zoneId, required this.videos});
 
   factory RecommendBlock.fromJson(Map<String, dynamic> j) {
-    final raw = (j['videos'] as List?) ?? const [];
+    final Object? videos = j['videos'];
+    final raw = videos is List ? videos : const <Object?>[];
     return RecommendBlock(
       name: _s(j['name']).isEmpty ? '推荐' : _s(j['name']),
       zoneId: _i(j['zone_id']),
@@ -286,7 +290,8 @@ class WeekdayBlock {
   const WeekdayBlock({required this.weekday, required this.videos});
 
   factory WeekdayBlock.fromJson(Map<String, dynamic> j) {
-    final raw = (j['videos'] as List?) ?? const [];
+    final Object? videos = j['videos'];
+    final raw = videos is List ? videos : const <Object?>[];
     return WeekdayBlock(
       weekday: _i(j['weekday']),
       videos: raw.whereType<Map<String, dynamic>>().map(AnimeSummary.fromJson).toList(),
@@ -389,8 +394,6 @@ class Paged<T> {
   final int pageSize;
 
   const Paged({required this.items, required this.total, required this.page, required this.pageSize});
-
-  bool get hasMore => items.length < total;
 }
 
 /// 登录用户。
