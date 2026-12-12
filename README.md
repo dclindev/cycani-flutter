@@ -179,7 +179,7 @@ flutter build apk --release --target-platform android-arm64
 
 | 方案 | 结论 | 原因 |
 |---|---|---|
-| **Flutter 3.47 / Dart 3.13** | ✅ 本项目采用 | 与 Kazumi 同栈，可直接照搬它的页面结构、Material 3 主题、播放器壳层；一套代码可扩到 Windows/iOS；`media_kit`（libmpv，本项目播放器所用）生态成熟；HLS/弹幕/手势都有人趟过坑 |
+| **Flutter 3.47 / Dart 3.13** | ✅ 本项目采用 | 与 Kazumi 同栈，可直接照搬它的页面结构、Material 3 主题、播放器壳层；`media_kit`（libmpv，本项目播放器所用）生态成熟；HLS/弹幕/手势都有人趟过坑 |
 | Kotlin + Jetpack Compose | 可行但不划算 | 原生体验最好，但 Kazumi 的 UI 要按 Compose 重写一遍；以后想出桌面版得再写一套 |
 | React Native | 一般 | 视频播放器与弹幕层要自己写 JSI/原生桥，HLS 兼容性弱于 ExoPlayer 直挂 |
 | UniApp / 套壳 WebView | 不推荐 | 站点是 SPA，套壳后播放器、弹幕、手势全部受限于 WebView；WebView 播 HEVC 还会踩“不支持该 HLS 编码”的坑 |

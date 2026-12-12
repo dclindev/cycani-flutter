@@ -312,7 +312,7 @@ class MediaKitEngine implements PlaybackEngine {
       final bool canCompute = _vo == 'gpu-next';
       final SuperResolutionShader effective = canCompute ? shader : SuperResolutionShader.fragment;
       final List<String> files = anime4kShaders(mode, effective);
-      // mpv 的列表用 ':' 分隔；Windows 下是 ';'，这里只跑安卓/桌面 Unix，用 ':'。
+      // mpv 的列表用 ':' 分隔（本工程只跑 Android）。
       final String paths = files.map((String f) => '$dir/$f').join(':');
       await platform.command(<String>['change-list', 'glsl-shaders', 'set', paths]);
       debugPrint('[player] 超分 ${mode.label} / ${effective.label}：${files.length} 个 shader'

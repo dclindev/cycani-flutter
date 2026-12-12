@@ -36,8 +36,6 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
-      windows:
-        pluginClass: MediaKitVideoPluginCApi
       linux:
         pluginClass: MediaKitVideoPlugin
       macos:

@@ -189,23 +189,13 @@ Future<void> extractBundle(
   if (format != '7z' && format != 'tar.gz') {
     throw UnsupportedError('Unsupported native archive format: $format');
   }
-  // Windows 的 7z 只能靠 bsdtar 解。PATH 里的 tar 可能是 MSYS 的 GNU tar（不认 7z），
-  // 所以 Windows 上直接指定系统自带的 System32\tar.exe。Apple/Linux 用 tar 处理 gzip。
-  final String tar = _tarExecutable();
+  // 7z / tar.gz 交给系统 tar（本工程只给 Android 构建，实际只会走上面的 zip 分支）。
+  const String tar = 'tar';
   final listing = await runNativeTool(tar, ['-tf', archive.path]);
   for (final name in const LineSplitter().convert(listing)) {
     checkedArchivePath(name);
   }
   await runNativeTool(tar, ['-xf', archive.path, '-C', destination.path]);
-}
-
-String _tarExecutable() {
-  if (Platform.isWindows) {
-    final String root = Platform.environment['SystemRoot'] ?? r'C:\Windows';
-    final File system = File('$root\\System32\\tar.exe');
-    if (system.existsSync()) return system.path;
-  }
-  return 'tar';
 }
 
 Future<List<File>> selectLibraries(Directory directory, String library) async {

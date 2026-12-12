@@ -13,12 +13,11 @@ void main(List<String> arguments) async {
   await build(arguments, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final os = input.config.code.targetOS;
-    // [CYC 本地改动] 只给 Android 与 Windows 构建 native assets，其余目标直接跳过。
+    // [CYC 本地改动] 只给 Android 构建 native assets，其余目标直接跳过（Windows 桌面版已不再维护）。
     //
-    // 注意：hook 进程里读不到环境变量（native assets 构建是隔离的，Platform.environment 为空），
-    // 所以不能用 env 开关来区分「CI 构建」和「本地调试」——实测 flutter test 根本不触发 hook，
-    // 本地 flutter build windows 也会在缺 MSVC 时更早失败。按目标平台判断即可。
-    if (os != OS.android && os != OS.windows) {
+    // hook 进程里读不到环境变量（native assets 构建是隔离的），只能用目标平台判断。
+    // 这样 `flutter test` 在 Windows host 上也不会再触发 libmpv 下载。
+    if (os != OS.android) {
       return;
     }
     final architecture = input.config.code.targetArchitecture;
@@ -42,9 +41,9 @@ void main(List<String> arguments) async {
 
     final source = input.userDefines['source'] ?? 'bundled';
     if (source == 'system') {
-      if (ohos != null || (os != OS.linux && os != OS.windows)) {
+      if (ohos != null || os != OS.linux) {
         throw UnsupportedError(
-          'System libmpv is supported on Linux and Windows only',
+          'System libmpv is supported on Linux only',
         );
       }
       output.assets.code.add(

@@ -425,7 +425,7 @@ class _CycThemeBuilderState extends State<CycThemeBuilder> with WidgetsBindingOb
   /// 从系统的 Material You 色板里取主色当种子。
   ///
   /// 注意两点：dynamic_color 2.1.0 的安卓端只实现了 `getCorePalette`（`getAccentColor`
-  /// 是 macOS/Windows/Linux 才有的，安卓调用会 notImplemented），所以这里必须用 CorePalette；
+  /// 是桌面平台才有的，安卓调用会 notImplemented），所以这里必须用 CorePalette；
   /// 而它给的是整份 material_ui ColorScheme，和 Flutter 自带 ColorScheme 是两套类型，
   /// 因此只取一个 `Color`（dart:ui），再交给 `ColorScheme.fromSeed`，避开类型冲突。
   Future<void> _loadAccent() async {
